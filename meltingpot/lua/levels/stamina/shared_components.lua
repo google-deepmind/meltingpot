@@ -82,7 +82,6 @@ function Stamina:parseClass(kwargs)
   classConfig.redFreezeTime = kwargs.redFreezeTime
   classConfig.decrementRate = kwargs.decrementRate
 
-  classConfig.decrementInterval = 1.0 / classConfig.decrementRate
   return classConfig
 end
 
@@ -91,7 +90,7 @@ function Stamina:reset()
   self._lastAction = nil
   self._frozenFramesRemaining = 0
   self._allowRecovery = true
-  self._costlyFramesSinceLastDelta = 0
+  self._costlyActionCount = 0
 end
 
 --[[ Return the current stamina band. This function will always return one of
@@ -134,13 +133,14 @@ function Stamina:registerUpdaters(updaterRegistry)
     self._lastAction = nil
     for _, costly_action_name in pairs(self._config.costlyActions) do
       if actions[costly_action_name] ~= 0 then
-        self._costlyFramesSinceLastDelta  = self._costlyFramesSinceLastDelta + 1
-        local decrementInterval = self._config.classConfig.decrementInterval
-        if self._costlyFramesSinceLastDelta == decrementInterval then
-          local newStamina = self._value - 1
-          self._value = (newStamina > 0) and newStamina or 0
-          self._costlyFramesSinceLastDelta = 0
-        end
+        -- Charge a whole stamina unit whenever the cumulative cost crosses
+        -- an integer boundary. This also supports noninteger reciprocals of
+        -- decrementRate without discarding fractional progress.
+        local rate = self._config.classConfig.decrementRate
+        local previousCost = math.floor(self._costlyActionCount * rate)
+        self._costlyActionCount = self._costlyActionCount + 1
+        local currentCost = math.floor(self._costlyActionCount * rate)
+        self._value = math.max(self._value - (currentCost - previousCost), 0)
         self._lastAction = 'costly'
       end
     end
