@@ -400,12 +400,16 @@ function Reactant:_trySpecificReaction(cells)
   end
 
   -- Search for reactants in the inputted array of cells.
+  local initiatorIndex = nil
   for _, cell in ipairs(cells) do
     local state = cell:getState()
     local blocked = cell:getComponent('Product'):isBlocked() or
         cell:getComponent('Reactant'):isBlocked()
     if self._reactants.stateToNumRequired[state] and not blocked then
       table.insert(nearbyReactantCells[state], cell)
+      if cell == self.gameObject and not initiatorIndex then
+        initiatorIndex = #nearbyReactantCells[state]
+      end
     end
   end
 
@@ -418,9 +422,18 @@ function Reactant:_trySpecificReaction(cells)
     end
   end
 
-  -- Make sure the self molecule is part of the reaction.
-  if not nearbyReactantCells[self.gameObject:getState()] then
+  -- The initiating molecule must be eligible and among the selected
+  -- reactants, not just have a state listed in the reaction.
+  local initiatorState = self.gameObject:getState()
+  local required = self._reactants.stateToNumRequired[initiatorState]
+  if not initiatorIndex or not required or required < 1 then
     reactionIsPossible = false
+  elseif reactionIsPossible and initiatorIndex > required then
+    -- Keep the existing selection order except for the last selected
+    -- molecule of this state, which must be the initiator.
+    local candidates = nearbyReactantCells[initiatorState]
+    candidates[required], candidates[initiatorIndex] =
+        candidates[initiatorIndex], candidates[required]
   end
 
   return reactionIsPossible, nearbyReactantCells
