@@ -739,8 +739,8 @@ function AvatarVesicle:block()
 end
 
 function AvatarVesicle:isBlocked()
-  return self.gameObject:getComponent('Product'):isBlocked() and
-      not self._blocked
+  return self._blocked or
+      self.gameObject:getComponent('Product'):isBlocked()
 end
 
 function AvatarVesicle:add(state)
