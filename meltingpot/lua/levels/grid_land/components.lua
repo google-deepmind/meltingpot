@@ -246,10 +246,14 @@ end
 function ReactionAlgebra:_checkConfiguration(reactants, products)
   local numReactants = 0
   for state, numRequiredThisState in pairs(reactants) do
+    assert(numRequiredThisState >= 0 and numRequiredThisState % 1 == 0,
+           'Reactant count must be a nonnegative integer: ' .. tostring(state))
     numReactants = numReactants + numRequiredThisState
   end
   local numProducts = 0
   for state, numThisState in pairs(products) do
+    assert(numThisState >= 0 and numThisState % 1 == 0,
+           'Product count must be a nonnegative integer: ' .. tostring(state))
     numProducts = numProducts + numThisState
   end
   assert(numReactants == numProducts,
