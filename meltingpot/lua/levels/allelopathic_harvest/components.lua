@@ -565,37 +565,33 @@ function ColorZapper:addSprites(tileSet)
 end
 
 function ColorZapper:registerUpdaters(updaterRegistry)
-  for beamId = 1, self._config.numColorZappers do
-    -- Note: hitName is the same as update name and action name in this case.
-    local hitName = self._config.hitNames[beamId]
-    local fireColoringBeam = function()
-      local state = self.gameObject:getComponent('Avatar'):getVolatileData()
-      local actions = state.actions
-      -- Execute the beam if applicable.
-      if self._config.cooldownTime >= 0 then
-        if self._coolingTimer > 0 then
-          -- Ensure timer is only decremented once per frame.
-          if not self._alreadyDecrementedTimerThisFrame then
-            self._coolingTimer = self._coolingTimer - 1
-            self._alreadyDecrementedTimerThisFrame = true
-          end
-        else
-          if actions[hitName] == 1 then
-            self._coolingTimer = self._config.cooldownTime
-            self.gameObject:hitBeam(
-                hitName,
-                self._config.beamLength,
-                self._config.beamRadius
-            )
-          end
+  local function fireColoringBeam()
+    if self._config.cooldownTime < 0 then
+      return
+    end
+    -- All colors share one cooldown. A cooling frame cannot also fire,
+    -- and firing must not consume part of the newly started cooldown.
+    if self._coolingTimer > 0 then
+      self._coolingTimer = self._coolingTimer - 1
+      return
+    end
+    local state = self.gameObject:getComponent('Avatar'):getVolatileData()
+    local actions = state.actions
+    for _, hitName in ipairs(self._config.hitNames) do
+      if actions[hitName] == 1 then
+        self._coolingTimer = self._config.cooldownTime
+        self.gameObject:hitBeam(
+            hitName, self._config.beamLength, self._config.beamRadius)
+        if self._config.cooldownTime > 0 then
+          return
         end
       end
     end
-    updaterRegistry:registerUpdater{
+  end
+  updaterRegistry:registerUpdater{
       updateFn = fireColoringBeam,
       priority = 140,
-    }
-  end
+  }
 end
 
 function ColorZapper:onHit(hittingGameObject, hitName)
@@ -644,9 +640,6 @@ function ColorZapper:preUpdate()
     colorByTasteZapCounts(remappedColorId, zapperTasteId):fill(ct + 1)
   end
 
-  -- Ensure timers can only be decremented once per frame despite having several
-  -- beam zap updates, one per color.
-  self._alreadyDecrementedTimerThisFrame = false
 end
 
 function ColorZapper:_updateDisclosureProbability()
