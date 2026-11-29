@@ -270,7 +270,8 @@ function ReactionAlgebra:getPrioritizedIndices() -- low priority comes first
   for reactionIndex, reaction in ipairs(self._config.reactions) do
     assert(reaction.priority,
            "must assign priorities to all reactions. Missed: " .. reaction.name)
-    assert(reaction.priority > 0,
+    assert(type(reaction.priority) == 'number' and
+           reaction.priority > 0 and reaction.priority % 1 == 0,
            "priorities must be positive integers (they cannot be zero)")
     maxPriority = math.max(maxPriority, reaction.priority)
     if not indiciesByPriority[reaction.priority] then
