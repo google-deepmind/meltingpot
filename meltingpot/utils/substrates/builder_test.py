@@ -17,6 +17,7 @@ from unittest import mock
 
 from absl.testing import absltest
 from absl.testing import parameterized
+from meltingpot.configs.substrates import daycare
 from meltingpot.configs.substrates import running_with_scissors_in_the_matrix__repeated as test_substrate
 from meltingpot.utils.substrates import builder
 from ml_collections import config_dict
@@ -156,6 +157,34 @@ class PrefabOverrideTest(absltest.TestCase):
 
     component = lab2d_settings.simulation.prefabs.item.components[0]
     self.assertEqual(component['kwargs']['orientation'], 'E')
+
+
+class DaycareTest(absltest.TestCase):
+
+  def test_respawn_event_reports_reset_hunger_and_player_index(self):
+    config = daycare.get_config()
+    settings = daycare.build(config.default_player_roles, config)
+    env = self.enter_context(builder.builder(settings, env_seed=42))
+    env.reset()
+    actions = {
+        name: spec.generate_value() for name, spec in env.action_spec().items()
+    }
+    for _ in range(2):
+      env.reset()
+      respawn_events = []
+      for _ in range(350):
+        timestep = env.step(actions)
+        for name, values in env.events():
+          if name == 'player_respawned':
+            respawn_events.append(values)
+            self.assertEqual(timestep.observation['1.HUNGER'], 1.0)
+      self.assertLen(respawn_events, 1)
+      kind, hunger_key, hunger, player_key, player = respawn_events[0]
+      self.assertEqual(kind, b'dict')
+      self.assertEqual(hunger_key, b'hunger_timer')
+      self.assertEqual(hunger, 200.0)
+      self.assertEqual(player_key, b'player_index')
+      self.assertEqual(player, 1.0)
 
 
 if __name__ == '__main__':
