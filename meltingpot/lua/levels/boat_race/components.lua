@@ -243,10 +243,11 @@ function RaceManager:__init__(kwargs)
   self._config.semaphoreTimer = kwargs.semaphoreTimer
   self._config.raceDuration = kwargs.raceDuration
   self._config.raceInitialDirection = kwargs.raceInitialDirection
-  self._race_number = 0
+  self:reset()
 end
 
 function RaceManager:reset()
+  self._race_number = 0
   self._raceDirection = self._config.raceInitialDirection
 end
 
