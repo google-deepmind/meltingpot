@@ -715,7 +715,10 @@ function RewardForColoring:__init__(kwargs)
   self._berryIds = set.Set(kwargs.berryIds)
   self._amount = kwargs.amount
   self._rewardCooldown = kwargs.rewardCooldown
+  self:reset()
+end
 
+function RewardForColoring:reset()
   self._cooldownRemainingPerBerry = {}
 end
 
@@ -730,8 +733,7 @@ function RewardForColoring:rewardIfApplicable(berryId, piece)
     if not self._cooldownRemainingPerBerry[piece] then
       -- specific berry has not been planted before by this agent.
       self:_addReward(piece)
-    end
-    if self._cooldownRemainingPerBerry[piece] <= 0 then
+    elseif self._cooldownRemainingPerBerry[piece] <= 0 then
       -- specific berry was last planted by this agent long enough ago that it
       -- can now provide another reward from planting it again.
       self:_addReward(piece)
