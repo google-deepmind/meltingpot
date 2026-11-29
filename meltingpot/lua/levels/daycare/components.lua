@@ -603,6 +603,10 @@ function Hunger:reset()
   self._hungerTimer = self._config.framesTillHungry
 end
 
+function Hunger:getHungerTimer()
+  return self._hungerTimer
+end
+
 -- Call this function to reset the countdown, i.e., to "satisfy" the need.
 function Hunger:resetDriveLevel()
   self._hungerTimer = self._config.framesTillHungry
@@ -707,8 +711,10 @@ function AvatarRespawn:registerUpdaters(updaterRegistry)
     self.gameObject:setState(aliveState)
     self.gameObject:teleport(teleport_position, 'N')
 
-    self.gameObject:getComponent('Hunger'):reset()
-    events:add("player_respawned", "dict", "hunger_timer",
+    local hunger = self.gameObject:getComponent('Hunger')
+    hunger:reset()
+    events:add("player_respawned", "dict",
+      "hunger_timer", hunger:getHungerTimer(),
       "player_index", avatar:getIndex())
 
   end
