@@ -342,22 +342,30 @@ function TreeType:__init__(kwargs)
   })
   TreeType.Base.__init__(self, kwargs)
 
-  self._config.probabilities = kwargs.probabilities
+  self._config.probabilities = {}
+  for state, weight in pairs(kwargs.probabilities) do
+    self._config.probabilities[state] = weight
+  end
   -- Normalize tree spawn probabilities to one.
   self:normalizeTreeTypeProbabilitiesSumToOne()
 end
 
 function TreeType:normalizeTreeTypeProbabilitiesSumToOne()
-  local sum = (self._config.probabilities['empty'] +
-               self._config.probabilities['appleTree'] +
-               self._config.probabilities['bananaTree'] +
-               self._config.probabilities['appleShrub'] +
-               self._config.probabilities['bananaShrub'])
-  self._config.probabilities['empty'] = self._config.probabilities['empty'] / sum
-  self._config.probabilities['appleTree'] = self._config.probabilities['appleTree'] / sum
-  self._config.probabilities['bananaTree'] = self._config.probabilities['bananaTree'] / sum
-  self._config.probabilities['appleShrub'] = self._config.probabilities['appleShrub'] / sum
-  self._config.probabilities['bananaShrub'] = self._config.probabilities['bananaShrub'] / sum
+  local states = {'empty', 'appleTree', 'bananaTree',
+                  'appleShrub', 'bananaShrub'}
+  local sum = 0
+  for _, state in ipairs(states) do
+    local weight = self._config.probabilities[state]
+    assert(type(weight) == 'number' and weight >= 0 and weight < math.huge,
+           'Tree spawn weight must be finite and nonnegative: ' .. state)
+    sum = sum + weight
+  end
+  assert(sum > 0 and sum < math.huge,
+         'Tree spawn weights must have a positive finite sum')
+  for _, state in ipairs(states) do
+    self._config.probabilities[state] =
+        self._config.probabilities[state] / sum
+  end
 end
 
 function TreeType:_weighted_random_choice(list)
