@@ -170,8 +170,14 @@ function MineBeam:__init__(kwargs)
 end
 
 function MineBeam:readyToShoot()
-  local normalizedTimeTillReady = self._coolingTimer / self._config.cooldownTime
-  return 1 - normalizedTimeTillReady
+  local cooldown = self._config.cooldownTime
+  if cooldown < 0 then
+    return 0
+  elseif cooldown == 0 then
+    return 1
+  end
+  local normalizedTimeTillReady = self._coolingTimer / cooldown
+  return math.min(1, math.max(0, 1 - normalizedTimeTillReady))
 end
 
 function MineBeam:addHits(worldConfig)
