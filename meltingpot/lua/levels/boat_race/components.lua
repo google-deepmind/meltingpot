@@ -514,10 +514,15 @@ function Crown:__init__(kwargs)
   self._config.turnOffThreshold = kwargs.turnOffThreshold
   self._config.alpha = kwargs.alpha
   self._config.beta = kwargs.beta
+  self:reset()
+end
+
+function Crown:reset()
   self._num_rows = 0
   self._num_flails = 0
   self._num_actions = 0
   self._mean = 0
+  self._crown = nil
 end
 
 function Crown:start()
