@@ -760,19 +760,22 @@ function RewardForZapping:__init__(kwargs)
 end
 
 function RewardForZapping:onHit(hitterObject, hit)
-  if hit == 'zapHit' then
+  if hit == 'zapHit' and hitterObject:hasComponent('RewardForZapping') then
     local zappedColorId = self.gameObject:getComponent('ColorZapper').colorId
-    local hitterTargetColors = hitterObject:getComponent(
-      'RewardForZapping'):getTargetColors()
-    if hitterTargetColors[zappedColorId] then
+    local hitterReward = hitterObject:getComponent('RewardForZapping')
+    if hitterReward:getTargetColors()[zappedColorId] then
       hitterObject:getComponent('Avatar'):addReward(
-        self._amounts[zappedColorId])
+        hitterReward:getAmount(zappedColorId))
     end
   end
 end
 
 function RewardForZapping:getTargetColors()
   return self._targetColors
+end
+
+function RewardForZapping:getAmount(colorId)
+  return self._amounts[colorId]
 end
 
 
