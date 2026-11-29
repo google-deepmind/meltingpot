@@ -42,7 +42,7 @@ function Berry:__init__(kwargs)
       {'name', args.default('Berry')},
       {'colorId', args.numberType},
       {'unripePrefix', args.default('unripe'), args.stringType},
-      {'ripePrefix', args.default('unripe'), args.stringType},
+      {'ripePrefix', args.default('ripe'), args.stringType},
   })
   Berry.Base.__init__(self, kwargs)
 
