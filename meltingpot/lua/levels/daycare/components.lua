@@ -596,6 +596,9 @@ function Hunger:__init__(kwargs)
       {'framesTillHungry', args.numberType},
   })
   Hunger.Base.__init__(self, kwargs)
+  assert(kwargs.framesTillHungry > 0 and
+         kwargs.framesTillHungry % 1 == 0,
+         'framesTillHungry must be a positive integer')
   self._config.framesTillHungry = kwargs.framesTillHungry
 end
 
