@@ -840,15 +840,6 @@ function Tagger:__init__(kwargs)
   self._noTaggingCounter = 0
 end
 
-function Tagger:start()
-  -- Initialize where the players get teleported to when tagged.
-  if self._config.removeHitPlayer == 'teleport' then
-    local sceneObject = self.gameObject.simulation:getSceneObject()
-    local progressComponent = sceneObject:getComponent('Progress')
-    self.teleportSpawnGroup = progressComponent:getTeleportSpawnGroup()
-  end
-end
-
 function Tagger:addHits(worldConfig)
   worldConfig.hits['tagHit'] = {
       layer = 'beamZap',
@@ -1052,6 +1043,11 @@ end
 
 function Tagger:start()
   local scene = self.gameObject.simulation:getSceneObject()
+  -- Initialize where the players get teleported to when tagged.
+  if self._config.removeHitPlayer == 'teleport' then
+    local progressComponent = scene:getComponent('Progress')
+    self.teleportSpawnGroup = progressComponent:getTeleportSpawnGroup()
+  end
   self.playerTagMatrix = nil
   if scene:hasComponent('GlobalMetricHolder') then
     self.playerTagMatrix = scene:getComponent(
