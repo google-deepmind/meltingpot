@@ -76,6 +76,10 @@ local function _traceInfoAsString(traceinfo, errorInfo)
   end
 end
 
+local function _returnValues(...)
+  return ...
+end
+
 function error_handling.tryWithErrorInfo(tryFn, errorInfoFn)
   --[[ In the event of an error attaches additional info to the stack trace.
 
@@ -83,10 +87,9 @@ function error_handling.tryWithErrorInfo(tryFn, errorInfoFn)
   event of an exception, `error_handling.traceback` extracts and calls
   `errorInfoFn`.
   ]]
-  local result = tryFn()
-  -- Note: Spreading this over two lines ensures that this is not converted
-  -- to a tail call which would make errorInfoFn inaccessible.
-  return result
+  -- Evaluate tryFn before returning, keeping this stack frame accessible
+  -- to traceback while forwarding every result (including nil values).
+  return _returnValues(tryFn())
 end
 
 function error_handling.traceback(msg, level)
