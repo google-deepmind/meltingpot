@@ -57,6 +57,9 @@ def _partition(
     is_focal: Sequence[bool],
 ) -> tuple[Sequence[T], Sequence[T]]:
   """Partitions a sequence into focal and background sequences."""
+  if len(values) != len(is_focal):
+    raise ValueError(
+        f'Expected {len(is_focal)} player values, got {len(values)}.')
   focal_values = []
   background_values = []
   for focal, value in zip(is_focal, values):
@@ -73,6 +76,12 @@ def _merge(
     is_focal: Sequence[bool],
 ) -> Sequence[T]:
   """Merges focal and background sequences into one."""
+  num_focal = sum(is_focal)
+  num_background = len(is_focal) - num_focal
+  if len(focal_values) != num_focal or len(background_values) != num_background:
+    raise ValueError(
+        f'Expected {num_focal} focal and {num_background} background values, '
+        f'got {len(focal_values)} and {len(background_values)}.')
   focal_values = iter(focal_values)  # pyrefly: ignore[bad-assignment]
   background_values = iter(background_values)  # pyrefly: ignore[bad-assignment]
   return tuple(

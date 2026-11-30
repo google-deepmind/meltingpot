@@ -56,6 +56,24 @@ class PartitionMergeTest(parameterized.TestCase):
     self.assertEqual(actual, expected)
 
 
+class PartitionMergeValidationTest(parameterized.TestCase):
+
+  @parameterized.parameters(((),), (('a',),), (('a', 'b', 'c'),))
+  def test_partition_rejects_mismatched_counts(self, values):
+    with self.assertRaisesRegex(ValueError, 'Expected 2 player values'):
+      scenario_utils._partition(values, (True, False))
+
+  @parameterized.parameters(
+      ((), ('b',)),
+      (('a', 'extra'), ('b',)),
+      (('a',), ()),
+      (('a',), ('b', 'extra')),
+  )
+  def test_merge_rejects_mismatched_counts(self, focal, background):
+    with self.assertRaisesRegex(ValueError, 'Expected 1 focal and 1 background'):
+      scenario_utils._merge(focal, background, (True, False))
+
+
 class ScenarioWrapperTest(absltest.TestCase):
 
   def test_scenario(self):
