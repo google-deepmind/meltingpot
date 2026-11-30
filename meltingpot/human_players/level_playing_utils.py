@@ -20,6 +20,7 @@ Use `TAB` to switch between players.
 """
 
 import collections
+import copy
 import enum
 from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Tuple
 
@@ -265,6 +266,7 @@ def run_episode(
     initial_player_index: Initial index of the player to play as. Defaults to 0.
       (Players are always switchable via the tab key.)
   """
+  full_config = copy.deepcopy(full_config)
   full_config.lab2d_settings.update(config_overrides)
   player_count = full_config.lab2d_settings.get('numPlayers', 1)
   if player_prefixes is None:
