@@ -19,6 +19,7 @@ from absl.testing import absltest
 from absl.testing import parameterized
 from meltingpot.testing import puppeteers
 from meltingpot.utils.puppeteers import alternator
+import numpy as np
 
 _GOAL_A = mock.sentinel.goal_a
 _GOAL_B = mock.sentinel.goal_b
@@ -42,6 +43,17 @@ class AlternatorTest(parameterized.TestCase):
         [_GOAL_B] * steps_per_goal) * 2
     actual, _ = puppeteers.goals_from_observations(puppeteer, observations)
     self.assertSequenceEqual(actual, expected)
+
+  @parameterized.parameters(0, -1, 0.5, 1.5, 2.0, float('inf'), float('nan'))
+  def test_rejects_invalid_steps_per_goal(self, steps_per_goal):
+    with self.assertRaisesRegex(ValueError, 'positive integer'):
+      alternator.Alternator(goals=[_GOAL_A], steps_per_goal=steps_per_goal)
+
+  def test_accepts_numpy_integer_steps_per_goal(self):
+    puppet = alternator.Alternator(
+        goals=[_GOAL_A, _GOAL_B], steps_per_goal=np.int64(2))
+    actual, _ = puppeteers.goals_from_observations(puppet, [{}] * 4)
+    self.assertSequenceEqual(actual, [_GOAL_A, _GOAL_A, _GOAL_B, _GOAL_B])
 
   def test_resets_on_restart(self):
     puppeteer = alternator.Alternator(
