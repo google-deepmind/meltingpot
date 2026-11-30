@@ -14,6 +14,7 @@
 """Puppeteer that alternates between goals."""
 
 from collections.abc import Sequence
+import operator
 
 import dm_env
 from meltingpot.utils.puppeteers import puppeteer
@@ -33,10 +34,13 @@ class Alternator(puppeteer.Puppeteer[int]):
       steps_per_goal: how many steps to use each goal before switching to the
         next one in the sequence.
     """
-    if steps_per_goal > 0:
-      self._steps_per_goal = steps_per_goal
-    else:
-      raise ValueError('steps_per_goal must be positive.')
+    try:
+      steps_per_goal = operator.index(steps_per_goal)
+    except TypeError as error:
+      raise ValueError('steps_per_goal must be a positive integer.') from error
+    if steps_per_goal <= 0:
+      raise ValueError('steps_per_goal must be a positive integer.')
+    self._steps_per_goal = steps_per_goal
 
     if goals:
       self._goals = list(goals)
