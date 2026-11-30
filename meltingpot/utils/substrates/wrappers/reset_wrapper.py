@@ -13,6 +13,7 @@
 # limitations under the License.
 """Wrapper that rebuilds the Lab2d environment on every reset."""
 
+import contextlib
 from typing import Callable
 
 import dm_env
@@ -37,8 +38,15 @@ class ResetWrapper(base.Lab2dWrapper):
   def reset(self, *args, **kwargs) -> dm_env.TimeStep:
     """Rebuilds the environment and calls reset on it."""
     if self._reset:
-      self._env.close()
-      self._env = self._rebuild_environment()
+      # Keep the current environment owned until a replacement is available.
+      env = self._rebuild_environment()
+      try:
+        self._env.close()
+      except Exception:
+        with contextlib.suppress(Exception):
+          env.close()
+        raise
+      self._env = env
     else:
       # Don't rebuild on very first reset call (it's inefficient).
       self._reset = True
