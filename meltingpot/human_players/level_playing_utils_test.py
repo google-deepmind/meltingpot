@@ -72,6 +72,39 @@ class RunEpisodeTerminalRewardTest(absltest.TestCase):
     self.assertIn('Player 1: score is 5', output.getvalue())
 
 
+class RunEpisodeHeadlessTest(absltest.TestCase):
+
+  def test_headless_episode_does_not_require_visual_observations(self):
+    first = dm_env.restart(observation={'1.REWARD': 0.0})
+    last = dm_env.termination(reward=0.0, observation={'1.REWARD': 3.0})
+    env = mock.MagicMock()
+    env.__enter__.return_value = env
+    env.action_spec.return_value = {'1.MOVE': mock.sentinel.action_spec}
+    env.observation_spec.return_value = {
+        '1.REWARD': dm_env.specs.Array(shape=(), dtype=np.float64),
+    }
+    env.reset.return_value = first
+    env.step.return_value = last
+    full_config = config_dict.ConfigDict({
+        'lab2d_settings': {'numPlayers': 1},
+    })
+    output = io.StringIO()
+
+    with contextlib.redirect_stdout(output):
+      level_playing_utils.run_episode(
+          render_observation='RGB',
+          config_overrides={},
+          action_map={'MOVE': lambda: 0},
+          full_config=full_config,
+          interactive=level_playing_utils.RenderType.NONE,
+          env_builder=mock.Mock(return_value=env),
+      )
+
+    env.observation_spec.assert_not_called()
+    env.step.assert_called_once_with({'1.MOVE': 0})
+    self.assertIn('Player 1: score is 3', output.getvalue())
+
+
 class RunEpisodePlayerPrefixesTest(absltest.TestCase):
 
   def test_rejects_prefix_count_mismatch_before_building_environment(self):
