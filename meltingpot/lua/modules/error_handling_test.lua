@@ -71,6 +71,28 @@ function tests.attachedInfoIncludedInTrace()
   asserts.hasSubstr(error_custom, 'some debug info')
 end
 
+function tests.tryWithErrorInfoPreservesAllReturnValues()
+  local function check(...)
+    asserts.EQ(select('#', ...), 4)
+    local first, second, third, fourth = ...
+    asserts.EQ(first, 'first')
+    asserts.EQ(second, nil)
+    asserts.EQ(third, 'third')
+    asserts.EQ(fourth, nil)
+  end
+
+  check(error_handling.tryWithErrorInfo(
+      function() return 'first', nil, 'third', nil end,
+      function() error('should not collect debug info on success') end))
+end
+
+function tests.tryWithErrorInfoPreservesNoReturnValues()
+  local count = select('#', error_handling.tryWithErrorInfo(
+      function() end,
+      function() error('should not collect debug info on success') end))
+  asserts.EQ(count, 0)
+end
+
 function tests.tryWithErrorInfoDoesNotOverwriteGlobalResult()
   local sentinel = {}
   _G.result = sentinel
