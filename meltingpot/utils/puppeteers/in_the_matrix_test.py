@@ -447,6 +447,29 @@ class RespondToPreviousTest(parameterized.TestCase):
 
 class AlternatingSpecialistTest(parameterized.TestCase):
 
+  @parameterized.parameters(0.5, 1.5, 2.0, float('inf'))
+  def test_rejects_noninteger_interaction_counts(self, count):
+    with self.assertRaisesRegex(ValueError, 'positive integer'):
+      in_the_matrix.AlternatingSpecialist(
+          targets=[_RESOURCE_0, _RESOURCE_1],
+          interactions_per_target=count,
+          margin=1,
+      )
+
+  def test_accepts_numpy_integer_interaction_counts(self):
+    puppet = in_the_matrix.AlternatingSpecialist(
+        targets=[_RESOURCE_0, _RESOURCE_1],
+        interactions_per_target=np.int64(2),
+        margin=1,
+    )
+    inventories = [(1, 1, 1)] * 4
+    interactions = [_NO_INTERACTION, _INTERACTION, _INTERACTION, _INTERACTION]
+    actual, _ = _goals_from_observations(puppet, inventories, interactions)
+    self.assertEqual(
+        actual,
+        [_RESOURCE_0.collect_goal] * 2 + [_RESOURCE_1.collect_goal] * 2,
+    )
+
   def testOneInteractionPerOption(self):
     puppeteer = in_the_matrix.AlternatingSpecialist(
         targets=[_RESOURCE_0, _RESOURCE_1, _RESOURCE_2],

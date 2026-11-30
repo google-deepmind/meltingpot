@@ -15,6 +15,7 @@
 
 from collections.abc import Mapping, Sequence
 import dataclasses
+import operator
 import random
 from typing import Optional, TypeVar
 
@@ -192,10 +193,14 @@ class AlternatingSpecialist(puppeteer.Puppeteer[int]):
     else:
       raise ValueError("targets must not be empty")
 
-    if interactions_per_target > 0:
-      self._interactions_per_target = interactions_per_target
-    else:
-      raise ValueError("interactions_per_target must be positive.")
+    try:
+      interactions_per_target = operator.index(interactions_per_target)
+    except TypeError as error:
+      raise ValueError(
+          "interactions_per_target must be a positive integer.") from error
+    if interactions_per_target <= 0:
+      raise ValueError("interactions_per_target must be a positive integer.")
+    self._interactions_per_target = interactions_per_target
 
     if margin > 0:
       self._margin = margin
