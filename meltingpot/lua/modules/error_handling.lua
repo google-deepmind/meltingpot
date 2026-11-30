@@ -89,6 +89,8 @@ function error_handling.tryWithErrorInfo(tryFn, errorInfoFn)
   return result
 end
 
+local originalTraceback = debug.traceback
+
 function error_handling.traceback(msg, level)
   --[[ Replacement function for `debug.traceback`.
 
@@ -99,7 +101,12 @@ function error_handling.traceback(msg, level)
   -- Note: skip the first level. There will always be an extra entry in the
   -- stack for the error_handling.traceback function itself, which doesn't need
   -- to be printed as part of the traceback.
-  level = (level or 1) + 1
+  if msg ~= nil and type(msg) ~= 'string' then
+    -- Match debug.traceback: preserve arbitrary Lua error objects.
+    return msg
+  end
+  local firstLevel = (level or 1) + 1
+  level = firstLevel
 
   -- Collect the trace information at each level.
   local traceinfo = {}
@@ -126,6 +133,14 @@ function error_handling.traceback(msg, level)
     level = level + 1
   end
 
+  if next(errorinfo) == nil then
+    -- Keep Lua's native trace when there is no attached information.
+    -- Avoid a tail call so firstLevel still skips this wrapper.
+    local trace = originalTraceback(msg, firstLevel)
+    return trace
+  end
+  msg = msg or ''
+
   -- Print line numbers, file info, etc for each line in the trace.
   -- If there is any debug info captured by tryWithErrorInfo, print that
   -- and skip the empty `tryWithErrorInfo` call.
@@ -149,7 +164,6 @@ function error_handling.traceback(msg, level)
   return '\n' .. _makeError(msg) .. '\n' .. table.concat(trace, '\n')
 end
 
-local originalTraceback = debug.traceback
 function error_handling.useCustomTraceback(useCustom)
   if useCustom then
     debug.traceback = error_handling.traceback
