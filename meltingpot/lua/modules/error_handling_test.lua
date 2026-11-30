@@ -84,6 +84,18 @@ function tests.tryWithErrorInfoDoesNotOverwriteGlobalResult()
   _G.result = nil
 end
 
+function tests.tracebackPreservesNonStringErrors()
+  local sentinel = {reason = 'failure'}
+  local ok, actual = xpcall(function() error(sentinel) end, debug.traceback)
+  asserts.EQ(ok, false)
+  asserts.EQ(actual, sentinel)
+end
+
+function tests.tracebackAcceptsMissingMessage()
+  local trace = error_handling.traceback()
+  asserts.hasSubstr(trace, 'stack traceback:')
+end
+
 function tests.tracebackDoesNotOverwriteGlobalState()
   local traceinfo_sentinel = {}
   local errorinfo_sentinel = {}
