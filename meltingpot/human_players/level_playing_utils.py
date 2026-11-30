@@ -288,24 +288,22 @@ def run_episode(
           full_config.lab2d_settings.levelName))
       font = pygame.font.SysFont(None, text_font_size)
 
-    scale = 1
-    observation_spec = env.observation_spec()
-    if render_observation in observation_spec:
-      obs_spec = observation_spec[render_observation]
-    elif f'1.{render_observation}' in observation_spec:
-      # This assumes all players have the same observation, which is true for
-      # MeltingPot environments.
-      obs_spec = observation_spec[f'1.{render_observation}']
-    else:
-      # Falls back to 'default_observation.'
-      obs_spec = observation_spec[default_observation]
+      observation_spec = env.observation_spec()
+      if render_observation in observation_spec:
+        obs_spec = observation_spec[render_observation]
+      elif f'1.{render_observation}' in observation_spec:
+        # This assumes all players have the same observation, which is true for
+        # MeltingPot environments.
+        obs_spec = observation_spec[f'1.{render_observation}']
+      else:
+        # Falls back to 'default_observation.'
+        obs_spec = observation_spec[default_observation]
 
-    observation_shape = obs_spec.shape
-    observation_height = observation_shape[0]
-    observation_width = observation_shape[1]
-    scale = min(screen_height // observation_height,
-                screen_width // observation_width)
-    if interactive == RenderType.PYGAME:
+      observation_shape = obs_spec.shape
+      observation_height = observation_shape[0]
+      observation_width = observation_shape[1]
+      scale = min(screen_height // observation_height,
+                  screen_width // observation_width)
       game_display = pygame.display.set_mode(
           (observation_width * scale, observation_height * scale))
       clock = pygame.time.Clock()
