@@ -269,7 +269,7 @@ function GameObject:_onAdd(uState)
 end
 
 function GameObject:_onRemove(uState)
-  local state = self:getComponent('StateManager'):deuniquifyState(uState)
+  local state = self._stateManager:deuniquifyState(uState)
   self._previousState = state
 end
 
@@ -418,7 +418,7 @@ end
 function GameObject:start(grid, optionalLocator)
   self._grid = grid
   -- Make sure that the Transform is initialised first.
-  self:getComponent('Transform'):start(optionalLocator)
+  self._transform:start(optionalLocator)
   self:_doOnAllComponents(
     function(component)
       if component.start and component.name ~= 'Transform' then
