@@ -70,6 +70,37 @@ end
 
 local tests = {}
 
+function tests.additionalLiveStatesAreNotSharedOrMutated()
+  local additionalStates = {'sharedLive'}
+  local function makeAvatar(aliveState)
+    return avatar_library.Avatar{
+        index = 1,
+        spawnGroup = 'spawns',
+        aliveState = aliveState,
+        waitState = 'wait',
+        additionalLiveStates = additionalStates,
+        view = {left = 1, right = 1, forward = 1, backward = 1,
+                centered = true},
+    }
+  end
+
+  local first = makeAvatar('firstLive')
+  local second = makeAvatar('secondLive')
+  asserts.tablesEQ(additionalStates, {'sharedLive'})
+
+  local state = 'firstLive'
+  first.gameObject = {getState = function() return state end}
+  second.gameObject = first.gameObject
+  asserts.EQ(not not first:isAlive(), true)
+  asserts.EQ(not not second:isAlive(), false)
+  state = 'secondLive'
+  asserts.EQ(not not first:isAlive(), false)
+  asserts.EQ(not not second:isAlive(), true)
+  state = 'sharedLive'
+  asserts.EQ(not not first:isAlive(), true)
+  asserts.EQ(not not second:isAlive(), true)
+end
+
 function tests.zapper()
   local component = avatar_library.Zapper{
       cooldownTime = 86,
