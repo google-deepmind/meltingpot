@@ -1218,12 +1218,17 @@ function AvatarIdsInViewObservation:__init__(kwargs)
       {'layers', args.default({}), args.tableType},
   })
   AvatarIdsInViewObservation.Base.__init__(self, kwargs)
-  self._layers = kwargs.layers
+  self._config.layers = tables.shallowCopy(kwargs.layers)
+  self._layers = tables.shallowCopy(self._config.layers)
 end
 
 function AvatarIdsInViewObservation:reset()
+  self._layers = tables.shallowCopy(self._config.layers)
+end
+
+function AvatarIdsInViewObservation:postStart()
   if #self._layers == 0 then
-    table.insert(self._layers, self.gameObject:getLayer())
+    self._layers = {self.gameObject:getLayer()}
   end
 end
 
