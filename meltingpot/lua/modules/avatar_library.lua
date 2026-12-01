@@ -111,7 +111,7 @@ function Avatar:__init__(kwargs)
   self._config.aliveState = kwargs.aliveState
   self._config.waitState = kwargs.waitState
 
-  self._config.liveStates = kwargs.additionalLiveStates
+  self._config.liveStates = tables.shallowCopy(kwargs.additionalLiveStates)
   table.insert(self._config.liveStates, self._config.aliveState)
   self._config.liveStatesSet = set.Set(self._config.liveStates)
 
