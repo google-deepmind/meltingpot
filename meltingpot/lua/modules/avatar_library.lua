@@ -278,6 +278,7 @@ end
 
 function Avatar:reset()
   self:_initializeVolatileVariables()
+  self._spawnGroup = self._config.initialSpawnGroup
 end
 
 function Avatar:_startFrame()

@@ -70,6 +70,40 @@ end
 
 local tests = {}
 
+local function makeSpawnGroupAvatar(postInitialSpawnGroup)
+  return avatar_library.Avatar{
+      index = 1,
+      spawnGroup = 'initialSpawns',
+      postInitialSpawnGroup = postInitialSpawnGroup,
+      aliveState = 'alive',
+      waitState = 'wait',
+      view = {left = 1, right = 1, forward = 1, backward = 1,
+              centered = true},
+  }
+end
+
+function tests.resetRestoresInitialSpawnGroup()
+  local avatar = makeSpawnGroupAvatar('respawnPoints')
+  avatar:awake()
+  for _ = 1, 2 do
+    avatar:reset()
+    asserts.EQ(avatar:getSpawnGroup(), 'initialSpawns')
+    avatar:postStart()
+    asserts.EQ(avatar:getSpawnGroup(), 'respawnPoints')
+  end
+end
+
+function tests.resetKeepsSpawnGroupWhenNoOverrideIsConfigured()
+  local avatar = makeSpawnGroupAvatar(nil)
+  avatar:awake()
+  for _ = 1, 2 do
+    avatar:reset()
+    asserts.EQ(avatar:getSpawnGroup(), 'initialSpawns')
+    avatar:postStart()
+    asserts.EQ(avatar:getSpawnGroup(), 'initialSpawns')
+  end
+end
+
 function tests.zapper()
   local component = avatar_library.Zapper{
       cooldownTime = 86,
