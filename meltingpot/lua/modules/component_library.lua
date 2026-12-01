@@ -77,8 +77,13 @@ function StateManager:__init__(kwargs)
   -- Create index so it is possible to reference piece configs by state.
   self._config.stateToConfigIndex = {}
   for i, config in ipairs(self._allStateConfigs) do
+    assert(self._config.stateToConfigIndex[config.state] == nil,
+           'Duplicate state "' .. config.state .. '".')
     self._config.stateToConfigIndex[config.state] = i
   end
+  assert(self._config.stateToConfigIndex[self._config.initialState] ~= nil,
+         'Initial state "' .. self._config.initialState ..
+         '" is missing from stateConfigs.')
 end
 
 --[[ Component:awake() is called at the end of gameObject initialization. It

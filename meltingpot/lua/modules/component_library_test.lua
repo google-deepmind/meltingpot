@@ -70,6 +70,40 @@ end
 
 local tests = {}
 
+function tests.stateManagerRejectsMissingInitialState()
+  local ok, err = pcall(function()
+    component_library.StateManager{
+        initialState = 'missing',
+        stateConfigs = {{state = 'ready'}},
+    }
+  end)
+  asserts.EQ(ok, false)
+  asserts.hasSubstr(tostring(err), 'Initial state')
+end
+
+function tests.stateManagerRejectsDuplicateStates()
+  local ok, err = pcall(function()
+    component_library.StateManager{
+        initialState = 'ready',
+        stateConfigs = {
+            {state = 'ready', layer = 'logic'},
+            {state = 'ready', layer = 'upperPhysical'},
+        },
+    }
+  end)
+  asserts.EQ(ok, false)
+  asserts.hasSubstr(tostring(err), 'Duplicate state')
+end
+
+function tests.stateManagerAllowsMultipleDistinctStates()
+  local manager = component_library.StateManager{
+      initialState = 'ready',
+      stateConfigs = {{state = 'ready'}, {state = 'done'}},
+  }
+  asserts.EQ(manager:getInitialState(), 'ready')
+  asserts.tablesEQ(manager:getAllStates(), {'ready', 'done'})
+end
+
 function tests.additionalSprites()
   local component = component_library.AdditionalSprites{
       renderMode = 'ascii_shape',
