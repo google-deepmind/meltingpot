@@ -664,6 +664,7 @@ function GameObject:reset()
     end
   end)
   self._grid = nil
+  self._previousState = nil
 end
 
 return {GameObject = GameObject}

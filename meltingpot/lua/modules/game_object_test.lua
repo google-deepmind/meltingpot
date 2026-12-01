@@ -128,6 +128,31 @@ local function updateGrid(grid)
   grid:update(random)
 end
 
+function tests.resetClearsPreviousStateBeforeInitialAdd()
+  local previousState
+  local callbackCount = 0
+  local observer = {
+      name = 'Observer',
+      onStateChange = function(_, oldState)
+        previousState = oldState
+        callbackCount = callbackCount + 1
+      end,
+  }
+  local object = makeTestGameObject()
+  object:addComponent(observer)
+
+  object:_onAdd(object:getUniqueState('state1'))
+  asserts.EQ(previousState, nil)
+  object:_onRemove(object:getUniqueState('state1'))
+  object:_onAdd(object:getUniqueState('state2'))
+  asserts.EQ(previousState, 'state1')
+
+  object:reset()
+  object:_onAdd(object:getUniqueState('state1'))
+  asserts.EQ(callbackCount, 3)
+  asserts.EQ(previousState, nil)
+end
+
 function tests.addComponentManyGameObjectsFail()
   local gameObject1 = makeTestGameObject()
   local gameObject2 = makeTestGameObject()
