@@ -128,6 +128,53 @@ local function updateGrid(grid)
   grid:update(random)
 end
 
+function tests.startUsesLastAddedTransform()
+  local calls = {}
+  local locator = {}
+  local first = {name = 'Transform', start = function()
+    table.insert(calls, 'first')
+  end}
+  local last = {name = 'Transform', start = function(self, value)
+    asserts.EQ(value, locator)
+    table.insert(calls, 'last')
+    self.piece = 42
+  end, getPiece = function(self) return self.piece end}
+  local observer = {name = 'Observer', start = function(self)
+    asserts.EQ(self.gameObject:getPiece(), 42)
+    table.insert(calls, 'observer')
+  end}
+  local object = game_object.GameObject{
+      id = 'OID_active_transform',
+      components = {first, last, observer},
+  }
+  -- Generic component lookup must continue to return the first instance.
+  asserts.EQ(object:getComponent('Transform'), first)
+  object:start({}, locator)
+  asserts.tablesEQ(calls, {'last', 'observer'})
+end
+
+function tests.stateChangeUsesLastAddedStateManager()
+  local first = {name = 'StateManager', deuniquifyState = function()
+    return 'inactive_state'
+  end}
+  local last = {name = 'StateManager', deuniquifyState = function(_, state)
+    asserts.EQ(state, 'unique_state')
+    return 'active_state'
+  end}
+  local previousState
+  local observer = {name = 'Observer', onStateChange = function(_, state)
+    previousState = state
+  end}
+  local object = game_object.GameObject{
+      id = 'OID_active_state',
+      components = {first, last, observer},
+  }
+  asserts.EQ(object:getComponent('StateManager'), first)
+  object:_onRemove('unique_state')
+  object:_onAdd('next_state')
+  asserts.EQ(previousState, 'active_state')
+end
+
 function tests.addComponentManyGameObjectsFail()
   local gameObject1 = makeTestGameObject()
   local gameObject2 = makeTestGameObject()
