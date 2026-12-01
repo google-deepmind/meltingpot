@@ -70,6 +70,47 @@ end
 
 local tests = {}
 
+local function makeSanctionsMarking(initialLevel, hitLogic)
+  return avatar_library.GraduatedSanctionsMarking{
+      playerIndex = 1,
+      waitState = 'wait',
+      initialLevel = initialLevel,
+      hitName = 'zapHit',
+      hitLogic = hitLogic,
+  }
+end
+
+function tests.sanctioningRejectsInvalidInitialLevels()
+  for _, level in ipairs({0, 1.5, 4}) do
+    local ok, err = pcall(makeSanctionsMarking, level, nil)
+    asserts.EQ(ok, false)
+    asserts.hasSubstr(tostring(err), 'initialLevel')
+  end
+end
+
+function tests.sanctioningRejectsInvalidLevelTransitions()
+  for _, increment in ipairs({-1, 0.5, 1}) do
+    local ok, err = pcall(makeSanctionsMarking, 1, {
+        {levelIncrement = increment, sourceReward = 0, targetReward = 0},
+    })
+    asserts.EQ(ok, false)
+    asserts.hasSubstr(tostring(err), 'levelIncrement')
+  end
+end
+
+function tests.sanctioningAcceptsValidLevelTransitions()
+  local marking = makeSanctionsMarking(1, {
+      {levelIncrement = 1, sourceReward = 0, targetReward = 0},
+      {levelIncrement = -1, sourceReward = 0, targetReward = -1,
+       remove = true},
+  })
+  marking:reset()
+  asserts.EQ(marking._level, 1)
+  local defaultMarking = makeSanctionsMarking(3, nil)
+  defaultMarking:reset()
+  asserts.EQ(defaultMarking._level, 3)
+end
+
 function tests.zapper()
   local component = avatar_library.Zapper{
       cooldownTime = 86,

@@ -956,7 +956,7 @@ function GraduatedSanctionsMarking:__init__(kwargs)
       -- `waitState` (str) the state to use when the avatar is zagged out.
       {'waitState', args.stringType},
       -- `initialLevel` (int) sets the initial level.
-      {'initialLevel', args.default(1), args.nonNegative},
+      {'initialLevel', args.default(1), args.numberType, args.nonNegative},
       -- `recoveryTime` (int or false) number of frames to wait before
       -- automatically setting level back to initial level.
       {'recoveryTime', args.default(false)},
@@ -980,6 +980,17 @@ function GraduatedSanctionsMarking:__init__(kwargs)
         }),
         args.tableType},
   })
+  local numLevels = #kwargs.hitLogic
+  assert(kwargs.initialLevel % 1 == 0 and kwargs.initialLevel >= 1 and
+         kwargs.initialLevel <= numLevels,
+         'initialLevel must identify a level in hitLogic.')
+  for level, logic in ipairs(kwargs.hitLogic) do
+    local increment = logic.levelIncrement
+    assert(type(increment) == 'number' and increment % 1 == 0 and
+           level + increment >= 1 and level + increment <= numLevels,
+           'levelIncrement at level ' .. level ..
+           ' must lead to a level in hitLogic.')
+  end
   self.Base.__init__(self, kwargs)
   self._kwargs = kwargs
 end
