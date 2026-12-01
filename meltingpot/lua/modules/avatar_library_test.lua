@@ -70,6 +70,57 @@ end
 
 local tests = {}
 
+local function makeLayerObserver(layers)
+  local observer = avatar_library.AvatarIdsInViewObservation{layers = layers}
+  local queries = {}
+  local layer = 'firstLayer'
+  local spawned = false
+  local avatar = {
+      getIndex = function() return 1 end,
+      queryPartialObservationWindow = function(_, name)
+        table.insert(queries, name)
+        return {}
+      end,
+  }
+  observer.gameObject = {
+      getLayer = function()
+        assert(spawned, 'Layer requested before avatar startup')
+        return layer
+      end,
+      getComponent = function() return avatar end,
+      simulation = {getNumPlayers = function() return 1 end},
+  }
+  local observations = {}
+  observer:addObservations(nil, nil, observations)
+  local function runEpisode(spawnLayer)
+    spawned = false
+    observer:reset()
+    layer = spawnLayer
+    spawned = true
+    observer:postStart()
+    observations[1].func()
+  end
+  return queries, runEpisode
+end
+
+function tests.avatarViewResolvesDefaultLayerAfterEachSpawn()
+  local layers = {}
+  local queries, runEpisode = makeLayerObserver(layers)
+  runEpisode('firstLayer')
+  runEpisode('secondLayer')
+  asserts.tablesEQ(queries, {'firstLayer', 'secondLayer'})
+  asserts.tablesEQ(layers, {})
+end
+
+function tests.avatarViewKeepsExplicitLayersAcrossEpisodes()
+  local layers = {'fixedLayer'}
+  local queries, runEpisode = makeLayerObserver(layers)
+  runEpisode('firstLayer')
+  runEpisode('secondLayer')
+  asserts.tablesEQ(queries, {'fixedLayer', 'fixedLayer'})
+  asserts.tablesEQ(layers, {'fixedLayer'})
+end
+
 function tests.zapper()
   local component = avatar_library.Zapper{
       cooldownTime = 86,
